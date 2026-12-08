@@ -13,7 +13,7 @@ def get_ship_counts(results, model):
     
     boxes = results[0].boxes
     
-    classes = boxes.cls.cpu().numpy()
+    classes = boxes.cls.cpu().numpy()     # cls :- class id's
     
     total = len(classes)
     
@@ -95,7 +95,7 @@ def check_unusual_clustering(results, threshold=50):
 
     centers = []
 
-    for box in results[0].boxes.xyxy:
+    for box in results[0].boxes.xyxy:       # detected ships gets bonding boxes xyxy 
 
         x1, y1, x2, y2 = box.cpu().numpy()
 
@@ -109,7 +109,7 @@ def check_unusual_clustering(results, threshold=50):
     if len(centers) < 2:
         return False, "Not enough ships to check clustering."
 
-    distances = pdist(centers)
+    distances = pdist(centers)            # d = sqrt{(x_2-x_1)^2+(y_2-y_1)^2}]
 
     if np.min(distances) < threshold:
 

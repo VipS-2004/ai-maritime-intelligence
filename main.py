@@ -57,7 +57,7 @@ def run_pipeline(image_path, weights_path, grid_size=4):
     orig_img = results[0].orig_img.copy()
 
     # Generate structured maritime analysis
-    analysis = generate_analysis(results, model)
+    analysis = generate_analysis(results, model)    # The output is a Python dictionary
 
     # Generate AI-powered maritime intelligence report
     print("\n[*] Generating AI intelligence assessment...")

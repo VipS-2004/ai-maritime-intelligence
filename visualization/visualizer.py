@@ -18,9 +18,10 @@ def generate_heatmap(results, orig_img):
         cx = (x1 + x2) // 2
         cy = (y1 + y2) // 2
 
-        cv2.circle(heatmap, (cx, cy), 50, 1, -1)
+        cv2.circle(heatmap, (cx, cy), 50, 1, -1)    # cv2.circle(image, center, radius, color, thickness = Fill the entire circle)
 
-    heatmap = cv2.GaussianBlur(heatmap, (51, 51), 0)
+    heatmap = cv2.GaussianBlur(heatmap, (51, 51), 0)  # What is 0? :- It tells OpenCV to calculate sigmaX automatically based on the kernel size.  OpenCV automatically calculates the Gaussian standard deviation. 
+                                                      # Gaussian Standard Deviation (σ) controls how much a Gaussian Blur spreads or smooths information around a pixel.
 
     if heatmap.max() > 0:
         heatmap /= heatmap.max()
@@ -30,12 +31,18 @@ def generate_heatmap(results, orig_img):
         cv2.COLORMAP_JET
     )
 
-    overlay = cv2.addWeighted(
+    #  cv2.COLORMAP_JET specifies the color mapping.
+    #  cv2.applyColorMap() applies that mapping.
+
+    # .astype(np.uint8) :- Converts the floating-point values into unsigned 8-bit integers.     127.5 → 127
+                                                                                             #  255.0 → 255
+
+    overlay = cv2.addWeighted(   # It is an OpenCV function that blends two images using specified weight . our sateliitle image and the heatmap 
         orig_img,
         0.6,
         heatmap_color,
         0.4,
-        0
+        0                      # Additional brightness offset
     )
 
     
@@ -56,10 +63,10 @@ def zone_based_analysis(results, orig_img, grid_size=4):
 
     h, w, _ = orig_img.shape
 
-    zone_h = h // grid_size
-    zone_w = w // grid_size
+    zone_h = h // grid_size   # Height = 200 pixels
+    zone_w = w // grid_size   # Width = 300 pixels
 
-    zone_counts = np.zeros(
+    zone_counts = np.zeros(   # this creates a 4 × 4 NumPy array filled with zeros
         (grid_size, grid_size),
         dtype=int
     )
@@ -75,12 +82,12 @@ def zone_based_analysis(results, orig_img, grid_size=4):
         cx = (x1 + x2) // 2
         cy = (y1 + y2) // 2
 
-        grid_x = min(
-            cx // zone_w,
+        grid_x = min(      # Find the horizontal grid index
+            cx // zone_w,  # 1200 // 300 = 4 so gridsize = 4 , 4 - 1 = 3 
             grid_size - 1
         )
 
-        grid_y = min(
+        grid_y = min(    # Find the vertical grid index
             cy // zone_h,
             grid_size - 1
         )
@@ -92,8 +99,10 @@ def zone_based_analysis(results, orig_img, grid_size=4):
 
     for i in range(grid_size):
 
-        for j in range(grid_size):
+        for j in range(grid_size):    
 
+
+            # These coordinates represent the grid zone boundaries
             x1 = j * zone_w
             y1 = i * zone_h
 
@@ -117,7 +126,7 @@ def zone_based_analysis(results, orig_img, grid_size=4):
                 (x1, y1),
                 (x2, y2),
                 color,
-                2
+                2        #  thickness of boundary
             )
 
             cv2.putText(

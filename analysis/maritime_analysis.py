@@ -27,7 +27,7 @@ def get_ship_counts(results, model):
     return total, named_counts, classes
 
 
-def congestion_level(count):
+def congestion_level(count):                                             # congestion_level() describes the traffic congestion category
     """Classify traffic congestion based on total ship count."""
     
     if count < 5:
@@ -146,7 +146,7 @@ def alert_system(military_count, total_ships, congestion):
         return "Normal maritime activity."
 
 
-def density_label(total_ships):
+def density_label(total_ships):                         # density_label() describes the ship concentration category
     """
     Classify maritime traffic density.
     """

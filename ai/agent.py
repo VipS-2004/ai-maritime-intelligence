@@ -1,14 +1,21 @@
-import json
-import os
+import json                            # It is used to convert Python objects into JSON strings and vice versa
+import os                              # Python's built-in module for interacting with the operating system
 import time
 
-from google import genai
-from google.genai import types
+from google import genai               # This SDK allows your Python application to communicate with Google's generative AI models
+from google.genai import types         # It provides predefined classes for configuring API requests
 
 
-class GeminiQuotaError(RuntimeError):
-    """Raised when Gemini rejects a request due to quota exhaustion."""
+class GeminiQuotaError(RuntimeError):                                          # RuntimeError is a built-in exception class in Python                 
+    """Raised when Gemini rejects a request due to quota exhaustion."""       # Gemini has rejected your request because a quota or rate limit has been exhausted.
 
+  # Without a custom exception :- It doesn't have a dedicated error type for quota failures.
+  # raise RuntimeError("Something went wrong")
+
+
+
+# This function checks whether an error returned by the Gemini API is related to quota exhaustion or rate limiting
+# Its purpose is to identify a specific type of API failure so your application can handle it differently
 
 def _is_quota_error(error):
     """
@@ -19,18 +26,28 @@ def _is_quota_error(error):
     matching is kept as a fallback for wrapped exceptions.
     """
 
-    if getattr(error, "code", None) == 429:
+    #Python's getattr() retrieves an attribute from an object
+
+    if getattr(error, "code", None) == 429:     # Look for the code attribute inside the error object & HTTP status code 429 means Too Many Requests
         return True
+ 
+    status = getattr(error, "status", None)       # you're retrieving the status attribute from the exception
 
-    status = getattr(error, "status", None)
-
-    if isinstance(status, str) and status.upper() == "RESOURCE_EXHAUSTED":
+    if isinstance(status, str) and status.upper() == "RESOURCE_EXHAUSTED":           # Checks whether status is a string & Converts the string to uppercase before comparing i
         return True
 
     message = str(error).lower()
+    
+    # For example:
 
-    return (
-        "resource_exhausted" in message
+    # error = Exception("RESOURCE_EXHAUSTED: Quota exceeded")
+
+    # After conversion:  message = "resource_exhausted: quota exceeded"
+
+    # Sometimes an SDK wraps an API error, so attributes like .code or .status might not be directly accessible.
+
+    return (                                              # This checks whether either phrase exists in the error message.
+        "resource_exhausted" in message             
         or "quota" in message
     )
 
@@ -65,6 +82,8 @@ Keep the assessment concise, professional, and evidence-based.
 """
 
 
+# This function is responsible for preparing your structured maritime analysis so it can be sent to Gemini for generating an intelligence report
+
 def generate_intelligence_report(analysis):
     """
     Generate an AI-powered maritime intelligence assessment
@@ -80,14 +99,14 @@ def generate_intelligence_report(analysis):
 
     client = genai.Client(
         api_key=api_key,
-        http_options=types.HttpOptions(
-            timeout=30000
+        http_options=types.HttpOptions(  # Configures HTTP communication settings.
+            timeout=30000                  # This configures the maximum time your application waits for an HTTP request to Gemini before timing out
         ),
     )
 
     analysis_data = json.dumps(
         analysis,
-        indent=2,
+        indent=2,                 # indent=2: Use two spaces for each indentation level
         default=str
     )
 
@@ -154,13 +173,13 @@ Keep each section concise. Do not add additional sections.
                     f"Details: {error}"
                 ) from error
 
-            last_error = error
+            last_error = error  # Storing other errors
 
             if attempt < 2:
 
-                delay = 3 * (2 ** attempt)
+                delay = 3 * (2 ** attempt)  # 3 times 2^0 = 3  seconds
 
-                time.sleep(delay)
+                time.sleep(delay)   # This pauses the current thread for the calculated number of second
 
     raise RuntimeError(
         f"Gemini intelligence generation failed after 3 attempts: "
